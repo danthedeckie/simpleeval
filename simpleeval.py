@@ -579,7 +579,6 @@ class SimpleEval:  # pylint: disable=too-few-public-methods
             ast.keyword: self._eval_keyword,
             ast.Subscript: self._eval_subscript,
             ast.Attribute: self._eval_attribute,
-            ast.Index: self._eval_index,
             ast.Slice: self._eval_slice,
             ast.JoinedStr: self._eval_joinedstr,
             ast.FormattedValue: self._eval_formattedvalue,
@@ -598,6 +597,10 @@ class SimpleEval:  # pylint: disable=too-few-public-methods
 
             if NameConstant := getattr(ast, "NameConstant", None):
                 self.nodes[NameConstant] = self._eval_constant
+
+            # py3.16 deprecated ast.Index
+            if Index := getattr(ast, "Index", None):
+                self.nodes[Index] = self._eval_index
 
         # Defaults:
 

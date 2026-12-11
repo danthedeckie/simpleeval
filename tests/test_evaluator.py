@@ -1,4 +1,6 @@
+import ast
 import warnings
+from unittest.mock import patch
 
 import simpleeval
 from simpleeval import (
@@ -10,6 +12,27 @@ from .base import DRYTest
 
 class TestEvaluator(DRYTest):
     """Tests for how the SimpleEval class does things"""
+
+    def test_legacy_index(self):
+        class LegacyAST:
+            def __getattr__(self, name):
+                if name == "Index":
+                    if removed:
+                        raise AttributeError(name)
+                    warnings.warn("ast.Index is deprecated", DeprecationWarning)
+                return getattr(ast, name)
+
+        for removed in (False, True):
+            for evaluator in (SimpleEval, simpleeval.EvalWithCompoundTypes):
+                with (
+                    self.subTest(removed=removed, evaluator=evaluator),
+                    patch("simpleeval.ast", LegacyAST()),
+                    warnings.catch_warnings(),
+                ):
+                    warnings.simplefilter("error")
+                    s = evaluator()
+                    self.assertEqual(s.eval("'hello'[1]"), "e")
+                    self.assertEqual(s.eval("'hello'[1:4]"), "ell")
 
     def test_only_evaluate_first_statement(self):
         # it only evaluates the first statement:
