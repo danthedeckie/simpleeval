@@ -159,6 +159,17 @@ class TestBasic(DRYTest):
         self.t('f"1+1 is {1+1}"', "1+1 is 2")
         self.t("f\"{'dramatic':!<11}\"", "dramatic!!!")
 
+    def test_fstring_conversion(self):
+        self.s.names = {"name": "caf\u00e9", "none": None}
+
+        self.t("f'{name!s}'", "caf\u00e9")
+        self.t("f'{name!r}'", "'caf\u00e9'")
+        self.t("f'{name!a}'", "'caf\\xe9'")
+        self.t("f'{name!r:>8}'", "  'caf\u00e9'")
+        self.t("f'{name=}'", "name='caf\u00e9'")
+        # None has no format specs, but its str() and repr() do.
+        self.t("f'{none!s:>6}'", "  None")
+
     def test_set_not_allowed(self):
         with self.assertRaises(FeatureNotAvailable):
             self.t("{22}", False)

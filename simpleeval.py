@@ -888,14 +888,23 @@ class SimpleEval:  # pylint: disable=too-few-public-methods
             val = str(self._eval(n))
             if len(val) + length > MAX_STRING_LENGTH:
                 raise IterableTooLong("Sorry, I will not evaluate something this long.")
+            length += len(val)
             evaluated_values.append(val)
         return "".join(evaluated_values)
 
     def _eval_formattedvalue(self, node):
+        value = self._eval(node.value)
+        # The conversion is the character code of !s, !r or !a, or -1 for none.
+        if node.conversion == ord("s"):
+            value = str(value)
+        elif node.conversion == ord("r"):
+            value = repr(value)
+        elif node.conversion == ord("a"):
+            value = ascii(value)
         if node.format_spec:
             fmt = "{:" + self._eval(node.format_spec) + "}"
-            return fmt.format(self._eval(node.value))
-        return self._eval(node.value)
+            return fmt.format(value)
+        return value
 
 
 class EvalWithCompoundTypes(SimpleEval):
