@@ -108,6 +108,10 @@ class TestTryingToBreakOut(DRYTest):
         with self.assertRaises(simpleeval.IterableTooLong):
             self.t("f'{\"foo\"*50000}'", 0)
 
+        # Each part is short enough, all of them together are not.
+        with self.assertRaises(simpleeval.IterableTooLong):
+            self.t('f\'{"foo"*20000}{"foo"*20000}\'', 0)
+
     def test_bytes_array_test(self):
         self.t("'20000000000000000000'.encode() * 5000", b"20000000000000000000" * 5000)
 
